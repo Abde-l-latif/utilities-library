@@ -1,12 +1,26 @@
 #pragma once
 #include <iostream>
 #include <ctime>
+#include <string>
 
 using namespace std;
 
 class cls_util
 {
 public :
+
+	static string remove_zero_fragments(string Num)
+	{
+		// Remove trailing zeros
+		while (!Num.empty() && Num.back() == '0')
+			Num.pop_back();
+
+		// If the last character is a dot, remove it
+		if (!Num.empty() && Num.back() == '.')
+			Num.pop_back();
+
+		return Num;
+	}
 
 	static string encrypt_pass(string text, short unsigned int num)
 	{
@@ -51,6 +65,8 @@ public :
 			return char(random_num_from_to(33, 41)) ;
 		case estatus::digit:
 			return char(random_num_from_to(48, 57)) ;
+		default:         
+			return 'x';
 		}
 	}
 
@@ -64,7 +80,7 @@ public :
 		return word;
 	}
 
-	static string generate_key(int length = 4, estatus type, int word_length = 4)
+	static string generate_key(estatus type, int length = 4, int word_length = 4)
 	{
 		string key = "";
 		for (int i = 1; i <= length; i++)
@@ -80,7 +96,7 @@ public :
 	{
 		for (int i = 1; i <= keys_length; i++)
 		{
-			cout << "Key [" << i << "] : " << generate_key(length, type, word_length) << endl;
+			cout << "Key [" << i << "] : " << generate_key(type, length, word_length) << endl;
 		}
 	}
 
@@ -155,6 +171,76 @@ public :
 	{
 		for (int i = 0; i < arrLength; i++)
 			arr[i] = generate_key(CharType);
+	}
+
+	static string convert_numbers(long long unsigned number)
+	{
+	
+		string one_digit[] = { "" , "one" , "two" , "three" , "four" , "five" , "six" , "seven" , "eight" , "nine" };
+		string teens_digits[] = { "ten" , "eleven" , "twelve" , "thirteen" , "fourteen" , "fifteen" , "sixteen" , "seventeen", "eighteen" , "nineteen" };
+		string tens_digit[] = { "" , "" , "twenty" , "thirty" , "forty" , "fifty" , "sixty" , "seventy" , "eighty" , "ninety" };
+	
+		string result = "";
+	
+		if (number == 0)
+			return "zero";
+	
+		if (number >= 1000000000)
+		{
+			result += convert_numbers(number / 1000000000) + " billion ";
+			number %= 1000000000;
+			if (!number)
+				return result;
+		}
+	
+		if (number >= 1000000)
+		{
+	
+			result += convert_numbers(number / 1000000) + " million ";
+	
+			number %= 1000000;
+	
+			if (!number)
+				return result;
+	
+		}
+	
+		if (number >= 1000)
+		{
+	
+			result += convert_numbers(number / 1000) + " thousand ";
+		 	number %= 1000;
+			if (!number)
+				return result;
+		}
+	
+		if (number >= 100)
+		{
+			result += one_digit[number / 100] + " hundred ";
+			number %= 100;
+			if (!number)
+				return result;
+			result += " and ";
+		}
+	
+		if (number >= 20)
+		{
+			result += tens_digit[number / 10];
+			number %= 10;
+			if (number)
+				return result += "-" + one_digit[number];
+			return result;
+		}
+	
+		if (number >= 10)
+			return result += teens_digits[number - 10];
+
+		if (number < 10)
+			return result += one_digit[number];
+	
+	
+	
+		return result; 
 	}
 
 };
